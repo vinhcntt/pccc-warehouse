@@ -1,0 +1,2060 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hệ Thống Quản Lý Hạ Tầng Bệnh Viện TMITO</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mulish:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --teal: #0f9db0;
+      --teal-dark: #0c7f8f;
+      --bg: #f4f7fb;
+      --panel: #ffffff;
+      --line: #e4e9f1;
+      --text: #243044;
+      --muted: #6b7484;
+      --blue: #2f80ed;
+      --green: #22a06b;
+      --yellow: #f2c94c;
+      --red: #eb5757;
+      --shadow: 0 14px 40px rgba(32, 42, 67, 0.10);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: "Mulish", sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      font-weight: 500;
+      background:
+        radial-gradient(circle at top left, rgba(15, 157, 176, 0.07), transparent 28%),
+        linear-gradient(180deg, #f7fbfe 0%, #edf3f8 100%);
+      color: var(--text);
+    }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 250px 1fr;
+    }
+
+    .sidebar {
+      background: rgba(255,255,255,0.95);
+      border-right: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      box-shadow: 6px 0 30px rgba(20, 31, 61, 0.04);
+    }
+
+    .brand {
+      padding: 18px 18px 14px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      line-height: 1.12;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--teal) 0%, var(--teal-dark) 100%);
+      position: relative;
+      box-shadow: inset 0 0 0 3px rgba(255,255,255,0.32);
+    }
+
+    .brand-mark::before,
+    .brand-mark::after {
+      content: "";
+      position: absolute;
+      background: #fff;
+      border-radius: 999px;
+      opacity: 0.85;
+    }
+
+    .brand-mark::before { width: 8px; height: 18px; left: 7px; top: 6px; }
+    .brand-mark::after { width: 18px; height: 8px; left: 6px; top: 7px; }
+
+    .brand small {
+      display: block;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 11px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .side-section {
+      padding: 14px 12px 10px;
+    }
+
+    .area-group {
+      margin-bottom: 12px;
+      border: 1px solid rgba(228, 233, 241, 0.95);
+      border-radius: 12px;
+      background: linear-gradient(180deg, #ffffff 0%, #fbfdff 100%);
+      overflow: hidden;
+    }
+
+    .area-group-header {
+      padding: 10px 12px;
+      background: linear-gradient(90deg, rgba(15, 157, 176, 0.12), rgba(15, 157, 176, 0.04));
+      border-bottom: 1px solid rgba(228, 233, 241, 0.95);
+    }
+
+    .area-group-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #135f70;
+      line-height: 1.2;
+      letter-spacing: -0.01em;
+    }
+
+    .area-group-subtitle {
+      margin-top: 2px;
+      font-size: 10px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+
+    .area-group-body {
+      padding: 8px;
+      display: grid;
+      gap: 4px;
+    }
+
+    .area-item {
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #334155;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      width: 100%;
+      text-align: left;
+      letter-spacing: -0.01em;
+    }
+
+    .area-item:hover {
+      background: #eef6ff;
+      border-color: #d6e6ff;
+    }
+
+    .area-item.active {
+      background: #dce9ff;
+      color: #2157cc;
+      font-weight: 700;
+      border-color: #bfd4ff;
+    }
+
+    .area-item .badge-floor {
+      min-width: 34px;
+      padding: 3px 6px;
+      border-radius: 999px;
+      background: rgba(15, 157, 176, 0.10);
+      color: #0f7a91;
+      font-size: 11px;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .side-title {
+      font-size: 11px;
+      color: #7c8797;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      margin: 8px 10px;
+      font-weight: 800;
+    }
+
+    .nav-item {
+      padding: 10px 12px;
+      margin: 3px 0;
+      border-radius: 10px;
+      color: #334155;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: default;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .nav-item.active {
+      background: #dce9ff;
+      color: #2157cc;
+      font-weight: 800;
+    }
+
+    .nav-item .icon { opacity: .75; margin-right: 8px; }
+    .nav-left { display: flex; align-items: center; gap: 8px; }
+    .logout {
+      margin: auto 12px 12px;
+      padding: 12px;
+      background: #e9edf3;
+      border-radius: 10px;
+      text-align: center;
+      font-weight: 800;
+      color: #566173;
+      letter-spacing: -0.01em;
+    }
+
+    .main {
+      display: grid;
+      grid-template-rows: 48px 1fr;
+      min-width: 0;
+    }
+
+    .topbar {
+      background: linear-gradient(90deg, #0996ab 0%, #0d9bb2 100%);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 0 18px;
+      gap: 14px;
+      box-shadow: var(--shadow);
+      z-index: 1;
+    }
+
+    .topbar .bubble {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,.8);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+    }
+
+    .topbar .user {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .08em;
+    }
+
+    .content {
+      padding: 18px;
+      min-width: 0;
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .screen-switch {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 5px;
+      display: inline-flex;
+      gap: 6px;
+      box-shadow: 0 8px 24px rgba(30, 41, 59, 0.06);
+    }
+
+    .screen-switch button {
+      border: 0;
+      background: transparent;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      color: #516173;
+      font-weight: 800;
+      font-size: 12px;
+      letter-spacing: -0.01em;
+    }
+
+    .screen-switch button.active {
+      background: linear-gradient(135deg, var(--teal) 0%, var(--teal-dark) 100%);
+      color: #fff;
+      box-shadow: 0 8px 18px rgba(15, 157, 176, 0.28);
+    }
+
+    .role-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 8px 12px;
+      box-shadow: 0 8px 24px rgba(30, 41, 59, 0.05);
+      font-weight: 700;
+      color: #425466;
+    }
+
+    .role-toggle select {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 7px 10px;
+      background: #f8fbff;
+      color: #334155;
+      outline: none;
+      font-weight: 700;
+    }
+
+    .view {
+      display: none;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .view.active { display: grid; }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid rgba(228,233,241,.95);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+
+    .card-header {
+      padding: 14px 16px 10px;
+      font-weight: 800;
+      font-size: 20px;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .subtle {
+      color: var(--muted);
+      font-size: 13px;
+      padding: 0 16px 12px;
+      line-height: 1.5;
+    }
+
+    .map-figure {
+      position: relative;
+      height: 290px;
+      margin: 0 16px 14px;
+      border-radius: 14px;
+      overflow: hidden;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.04)),
+        linear-gradient(135deg, #9ad7d8 0%, #7ccdd0 100%);
+      border: 1px solid rgba(255,255,255,.7);
+    }
+
+    .map-grid {
+      position: absolute;
+      inset: 14px;
+      border: 1px solid rgba(255,255,255,.45);
+      border-radius: 10px;
+    }
+
+    .room-row {
+      position: absolute;
+      left: 36px;
+      right: 36px;
+      height: 42px;
+      display: grid;
+      gap: 4px;
+    }
+
+    .room-row.top { top: 34px; grid-template-columns: repeat(12, 1fr); }
+    .room-row.center { top: 110px; grid-template-columns: 1.3fr 1.1fr .8fr 1fr 1.1fr .8fr 1fr 1fr 1fr 1fr 1fr 1.2fr; }
+    .room-row.bottom { bottom: 34px; grid-template-columns: repeat(12, 1fr); }
+
+    .room {
+      border-radius: 4px;
+      background: rgba(230, 248, 250, 0.72);
+      border: 1px solid rgba(255,255,255,.55);
+      box-shadow: inset 0 0 0 1px rgba(0,0,0,.02);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(14, 61, 74, 0.75);
+      font-size: 8px;
+      overflow: hidden;
+    }
+
+    .hotspot {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      background: #f59e0b;
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.18);
+      border: 2px solid rgba(255,255,255,.9);
+    }
+
+    .hotspot.red { background: #ef4444; box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.18); }
+    .hotspot.green { background: #22c55e; box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.18); }
+    .hotspot.blue { background: #3b82f6; box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.18); }
+
+    .zoom {
+      position: absolute;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: grid;
+      gap: 8px;
+    }
+
+    .zoom button {
+      width: 28px;
+      height: 28px;
+      border: 0;
+      border-radius: 6px;
+      background: #fff;
+      color: #425466;
+      font-size: 18px;
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.12);
+    }
+
+    .polygon-editor {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .polygon-editor.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .polygon-editor.is-admin {
+      pointer-events: none;
+    }
+
+    .polygon-editor-toolbar {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid rgba(215, 223, 235, 0.95);
+      border-radius: 12px;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+      pointer-events: auto;
+      flex-wrap: wrap;
+      z-index: 4;
+    }
+
+    .polygon-editor-title {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      color: #0f7a91;
+      white-space: nowrap;
+    }
+
+    .polygon-editor-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .polygon-editor-actions button {
+      border: 1px solid #d7e3f0;
+      background: #f8fbff;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      color: #425466;
+      cursor: pointer;
+    }
+
+    .polygon-editor-actions button.active {
+      background: linear-gradient(135deg, var(--teal) 0%, var(--teal-dark) 100%);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .polygon-editor-actions button:disabled {
+      opacity: .45;
+      cursor: not-allowed;
+    }
+
+    .polygon-editor-status {
+      margin-left: auto;
+      font-size: 11px;
+      color: #64748b;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .polygon-editor-hint {
+      position: absolute;
+      left: 12px;
+      bottom: 12px;
+      pointer-events: none;
+      padding: 6px 10px;
+      background: rgba(15, 25, 40, 0.68);
+      color: #fff;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .01em;
+      z-index: 4;
+    }
+
+    .polygon-editor-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: auto;
+      z-index: 2;
+    }
+
+    .polygon-fill {
+      fill: rgba(15, 157, 176, 0.22);
+      stroke: #0f9db0;
+      stroke-width: 3;
+      stroke-linejoin: round;
+    }
+
+    .polygon-live {
+      fill: rgba(15, 157, 176, 0.10);
+      stroke: #0f9db0;
+      stroke-width: 2.5;
+      stroke-dasharray: 6 6;
+      stroke-linejoin: round;
+    }
+
+    .polygon-point {
+      fill: #fff;
+      stroke: #0f9db0;
+      stroke-width: 3;
+    }
+
+    .report-panel {
+      padding: 14px;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      color: #475569;
+      margin-bottom: 6px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .input, .textarea, .select {
+      width: 100%;
+      border: 1px solid #d8e0ea;
+      border-radius: 8px;
+      background: #fff;
+      padding: 10px 12px;
+      font: inherit;
+      outline: none;
+      font-weight: 600;
+    }
+
+    .textarea { min-height: 82px; resize: none; }
+
+    .upload-box {
+      height: 102px;
+      border: 1px dashed #cad3df;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      color: #8a94a6;
+      background: #fbfcfe;
+      font-size: 13px;
+    }
+
+    .actions {
+      display: grid;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-weight: 800;
+      cursor: pointer;
+      letter-spacing: 0.01em;
+    }
+
+    .btn.primary {
+      background: linear-gradient(135deg, var(--teal) 0%, var(--teal-dark) 100%);
+      color: #fff;
+    }
+
+    .btn.secondary {
+      background: #d9dde4;
+      color: #4b5563;
+    }
+
+    .table-wrap {
+      margin-top: 10px;
+      overflow: auto;
+      border-radius: 0 0 14px 14px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+      background: #fff;
+    }
+
+    thead th {
+      text-align: left;
+      font-size: 12px;
+      color: #667085;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--line);
+      background: #fcfdff;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+    }
+
+    tbody td {
+      padding: 14px 16px;
+      border-bottom: 1px solid #edf1f6;
+      font-size: 13px;
+      vertical-align: top;
+      font-weight: 500;
+    }
+
+    tbody tr:hover { background: #f9fbff; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      letter-spacing: -0.01em;
+    }
+
+    .badge.red { background: #fff1f1; color: #d73f3f; }
+    .badge.yellow { background: #fff8df; color: #b98000; }
+    .badge.green { background: #ecfdf3; color: #2f855a; }
+    .badge.gray { background: #eef2f7; color: #526174; }
+
+    .mini-btn {
+      border: 1px solid #dbe3ef;
+      background: #fff;
+      color: #2f80ed;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-weight: 800;
+      cursor: pointer;
+      letter-spacing: -0.01em;
+    }
+
+    .dash-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      padding: 0 16px 16px;
+    }
+
+    .kpi {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.04);
+    }
+
+    .kpi .mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      flex: 0 0 auto;
+    }
+
+    .kpi strong { display: block; font-size: 22px; line-height: 1; }
+    .kpi span { font-size: 12px; color: var(--muted); }
+    .kpi .label { font-weight: 800; font-size: 13px; margin-bottom: 3px; }
+
+    .filters {
+      display: grid;
+      grid-template-columns: 1.2fr repeat(5, 1fr) auto;
+      gap: 10px;
+      padding: 0 16px 14px;
+      align-items: end;
+    }
+
+    .filters .field { margin: 0; }
+
+    .filters .field label { font-size: 11px; margin-bottom: 4px; }
+
+    .filters .tiny { min-width: 0; }
+
+    .filters .refresh {
+      height: 38px;
+      background: #fff;
+      border: 1px solid #d6dde8;
+      border-radius: 8px;
+      font-weight: 700;
+      color: #475569;
+      padding: 0 12px;
+    }
+
+    .footer-pager {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px 16px;
+      color: #64748b;
+      font-size: 12px;
+    }
+
+    .pager {
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .page {
+      width: 32px;
+      height: 30px;
+      border-radius: 6px;
+      border: 1px solid #dbe3ef;
+      background: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .page.active {
+      background: #1d4ed8;
+      color: #fff;
+      border-color: #1d4ed8;
+    }
+
+    .hidden-admin .admin-only { display: none !important; }
+    .map-only .dashboard-only, .map-only .admin-only { display: none !important; }
+
+    .map-layout {
+      grid-template-columns: 1.65fr 0.85fr;
+      align-items: stretch;
+    }
+
+    .map-shell {
+      padding-bottom: 10px;
+    }
+
+    .floor-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px 10px;
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: #def8e7;
+      color: #0f7a36;
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .floor-map {
+      position: relative;
+      margin: 0 16px 14px;
+      height: 260px;
+      border-radius: 14px;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.03)),
+        linear-gradient(135deg, #a2dfe0 0%, #7ccbcf 100%);
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,.55);
+    }
+
+    .floor-rooms {
+      position: absolute;
+      inset: 18px 22px;
+      display: grid;
+      grid-template-columns: 1.1fr repeat(10, 1fr) 1.1fr;
+      grid-template-rows: 34px 34px 34px 34px;
+      gap: 4px;
+    }
+
+    .floor-rooms div {
+      background: rgba(232, 249, 251, 0.76);
+      border: 1px solid rgba(255,255,255,.6);
+      border-radius: 4px;
+    }
+
+    .floor-rooms .block-1 { grid-column: 1 / span 12; opacity: .15; }
+    .floor-rooms .block-2 { grid-column: 2 / span 10; grid-row: 2; }
+    .floor-rooms .block-3 { grid-column: 2 / span 10; grid-row: 3; }
+    .floor-rooms .block-4 { grid-column: 3 / span 8; grid-row: 1; }
+    .floor-rooms .block-5 { grid-column: 3 / span 8; grid-row: 4; }
+
+    .floor-rooms .label {
+      display: grid;
+      place-items: center;
+      font-size: 8px;
+      color: #406777;
+      font-weight: 700;
+    }
+
+    .floor-map.b-floor {
+      background: linear-gradient(180deg, #eef8f9 0%, #d8eff2 100%);
+    }
+
+    .floor-map.b-floor .floor-rooms {
+      grid-template-columns: repeat(12, 1fr);
+      grid-template-rows: repeat(8, minmax(24px, 1fr));
+      gap: 8px;
+    }
+
+    .floor-map.b-floor .floor-rooms div {
+      background: rgba(255,255,255,0.9);
+      border: 1px solid rgba(15, 113, 131, 0.12);
+      box-shadow: inset 0 0 0 1px rgba(15, 113, 131, 0.04);
+    }
+
+    .floor-map.b-floor .zone {
+      display: grid;
+      align-items: center;
+      justify-items: center;
+      text-align: center;
+      padding: 10px 8px;
+      font-size: 10px;
+      color: #13434d;
+      font-weight: 700;
+      line-height: 1.2;
+      background: rgba(15, 113, 131, 0.08);
+      border-color: rgba(15, 113, 131, 0.25);
+      border-radius: 6px;
+    }
+
+    .floor-map.b-floor .zone.parking {
+      background: rgba(68, 133, 183, 0.12);
+    }
+
+    .floor-map.b-floor .zone.waste { background: rgba(41, 128, 185, 0.12); }
+    .floor-map.b-floor .zone.medical { background: rgba(17, 94, 125, 0.12); }
+    .floor-map.b-floor .zone.nurse { background: rgba(14, 77, 99, 0.12); }
+    .floor-map.b-floor .zone.storage { background: rgba(24, 126, 145, 0.12); }
+    .floor-map.b-floor .zone.pump { background: rgba(14, 87, 123, 0.12); }
+
+    .floor-map.b-floor .label {
+      color: #0f5666;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .floor-room-marker {
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: #f59e0b;
+      color: white;
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 800;
+      left: 82px;
+      top: 29px;
+      box-shadow: 0 6px 16px rgba(245, 158, 11, .35);
+    }
+
+    .floor-room-marker.small {
+      width: 18px;
+      height: 18px;
+      left: 560px;
+      top: 96px;
+      background: #3b82f6;
+    }
+
+    .floor-room-marker.green {
+      left: 530px;
+      top: 112px;
+      background: #22c55e;
+    }
+
+    .panel-note {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .stacked {
+      display: grid;
+      gap: 10px;
+      margin: 0 16px 16px;
+    }
+
+    .compact-table {
+      min-width: 0;
+      width: 100%;
+    }
+
+    .compact-table table {
+      min-width: 0;
+      width: 100%;
+    }
+
+    .login-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background:
+        radial-gradient(circle at top left, rgba(15, 157, 176, 0.18), transparent 32%),
+        linear-gradient(180deg, rgba(247, 251, 254, 0.92) 0%, rgba(237, 243, 248, 0.92) 100%);
+      backdrop-filter: blur(10px);
+    }
+
+    .login-overlay.hidden {
+      display: none;
+    }
+
+    .login-card {
+      width: min(420px, 100%);
+      background: #fff;
+      border: 1px solid rgba(228, 233, 241, 0.95);
+      border-radius: 24px;
+      box-shadow: 0 24px 60px rgba(24, 39, 75, 0.18);
+      padding: 26px;
+    }
+
+    .login-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border-radius: 999px;
+      padding: 8px 12px;
+      background: #e8f8fb;
+      color: #0f7a91;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .login-title {
+      margin: 16px 0 8px;
+      font-size: 26px;
+      line-height: 1.1;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: #132238;
+    }
+
+    .login-desc {
+      margin: 0 0 20px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .login-grid {
+      display: grid;
+      gap: 14px;
+    }
+
+    .login-field {
+      display: grid;
+      gap: 6px;
+    }
+
+    .login-field label {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      color: #516173;
+    }
+
+    .login-field input {
+      width: 100%;
+      border: 1px solid #d8e0ea;
+      border-radius: 12px;
+      background: #fbfdff;
+      padding: 12px 14px;
+      font: inherit;
+      font-weight: 700;
+      outline: none;
+    }
+
+    .login-actions {
+      display: grid;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .login-submit {
+      border: 0;
+      border-radius: 12px;
+      padding: 12px 14px;
+      background: linear-gradient(135deg, var(--teal) 0%, var(--teal-dark) 100%);
+      color: #fff;
+      font: inherit;
+      font-weight: 800;
+      letter-spacing: .02em;
+      cursor: pointer;
+      box-shadow: 0 14px 24px rgba(15, 157, 176, 0.22);
+    }
+
+    .login-note {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .login-error {
+      min-height: 18px;
+      color: #c0392b;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .logged-in .login-overlay {
+      display: none;
+    }
+
+    .logged-in .app {
+      display: grid;
+    }
+
+    @media (max-width: 1260px) {
+      .app { grid-template-columns: 220px 1fr; }
+      .dash-grid, .map-layout { grid-template-columns: 1fr; }
+      .kpis { grid-template-columns: repeat(2, 1fr); }
+      .filters { grid-template-columns: 1fr 1fr 1fr; }
+      .filters .refresh { grid-column: 1 / -1; }
+    }
+
+    @media (max-width: 920px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .content { padding: 12px; }
+      .kpis { grid-template-columns: 1fr; }
+      .filters { grid-template-columns: 1fr; }
+      .table-wrap { overflow-x: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="login-overlay" id="loginOverlay">
+    <form class="login-card" id="loginForm">
+      <div class="login-badge">PCCC Warehouse</div>
+      <h1 class="login-title">Đăng nhập hệ thống</h1>
+      <p class="login-desc">Đăng nhập bằng tài khoản đã được cấu hình trong SQL Server. Quyền truy cập sẽ lấy trực tiếp từ dữ liệu người dùng.</p>
+      <div class="login-grid">
+        <div class="login-field">
+          <label for="loginUsername">Tên đăng nhập</label>
+          <input id="loginUsername" name="username" autocomplete="username" placeholder="Nhập tên đăng nhập" />
+        </div>
+        <div class="login-field">
+          <label for="loginPassword">Mật khẩu</label>
+          <input id="loginPassword" name="password" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu" />
+        </div>
+        <div class="login-error" id="loginError"></div>
+        <div class="login-actions">
+          <button class="login-submit" type="submit">Đăng nhập</button>
+          <div class="login-note">Ứng dụng cần backend Node.js đang chạy để xác thực qua SQL Server.</div>
+        </div>
+      </div>
+    </form>
+  </div>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark"></div>
+        <div>
+          HỆ THỐNG QUẢN LÝ<br />HẠ TẦNG
+          <small>SQL Server Login</small>
+        </div>
+      </div>
+
+      <div class="side-section" id="sidebarArea"></div>
+      <div class="side-section admin-only" id="adminSidebar"></div>
+      <button class="logout" id="logoutButton" type="button">Đăng Xuất</button>
+    </aside>
+
+    <main class="main" id="mainShell">
+      <div class="topbar">
+        <span class="bubble">?</span>
+      </div>
+
+      <div class="content">
+        <div class="toolbar">
+          <div class="screen-switch" aria-label="Chuyển màn hình">
+            <button class="active" data-view="map">Map App</button>
+            <button data-view="dashboard">Quản lí hiện trạng</button>
+            <button data-view="report">Báo cáo sự cố</button>
+          </div>
+        </div>
+
+        <section class="view active map-layout" id="view-map">
+          <article class="card map-shell">
+            <div class="floor-title">
+              <span id="floorTitle">Tầng 3</span>
+              <span class="pill">Đánh dấu TẦNG 3 đạt</span>
+            </div>
+            <div class="floor-map">
+              <div class="floor-rooms">
+                <div class="block-4"></div>
+                <div class="block-1"></div>
+                <div class="block-2"></div>
+                <div class="block-3"></div>
+                <div class="block-5"></div>
+                <div class="label" style="grid-column: 2 / span 2; grid-row: 2;">Phòng 301</div>
+                <div class="label" style="grid-column: 4 / span 2; grid-row: 2;">Phòng 302</div>
+                <div class="label" style="grid-column: 6 / span 2; grid-row: 2;">Phòng 303</div>
+                <div class="label" style="grid-column: 8 / span 2; grid-row: 2;">Phòng 304</div>
+                <div class="label" style="grid-column: 10 / span 2; grid-row: 2;">Phòng 305</div>
+              </div>
+              <div class="hotspot red" style="left: 25%; top: 34%;"></div>
+              <div class="hotspot yellow" style="left: 48%; top: 49%;"></div>
+              <div class="hotspot green" style="left: 70%; top: 41%;"></div>
+              <div class="hotspot blue" style="left: 82%; top: 66%;"></div>
+              <div class="zoom">
+                <button>+</button>
+                <button>−</button>
+              </div>
+            </div>
+
+            <div class="card-header" style="font-size: 16px; padding-top: 0;">Danh sách vấn đề trên Tầng 3 (3)</div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>STT</th>
+                    <th>Vị trí</th>
+                    <th>Loại hư hỏng</th>
+                    <th>Mô tả ngắn</th>
+                    <th>Trạng thái</th>
+                    <th>Thời gian báo</th>
+                    <th>Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>1</td>
+                    <td><strong>Phòng 301</strong></td>
+                    <td>Hỏng điện</td>
+                    <td>Đèn không sáng</td>
+                    <td><span class="badge red">Chờ xử lý</span></td>
+                    <td>12/05/2024<br />09:15</td>
+                    <td><button class="mini-btn">◉ Xem</button></td>
+                  </tr>
+                  <tr>
+                    <td>2</td>
+                    <td><strong>Phòng 302</strong></td>
+                    <td>Mất nước</td>
+                    <td>Vòi nước bị rò rỉ</td>
+                    <td><span class="badge yellow">Đang xử lý</span></td>
+                    <td>12/05/2024<br />10:30</td>
+                    <td><button class="mini-btn">◉ Xem</button></td>
+                  </tr>
+                  <tr>
+                    <td>3</td>
+                    <td><strong>Phòng 303</strong></td>
+                    <td>Hư hỏng tay vịn</td>
+                    <td>Tay vịn bị lỏng</td>
+                    <td><span class="badge red">Chờ xử lý</span></td>
+                    <td>12/05/2024<br />13:45</td>
+                    <td><button class="mini-btn">◉ Xem</button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+
+          <aside class="card report-panel admin-only">
+            <div class="card-header" style="font-size: 16px; padding-bottom: 4px;">BÁO CÁO SỰ CỐ MỚI</div>
+            <div class="panel-note">Vị trí (được chọn trên sơ đồ)</div>
+            <div class="field">
+              <input class="input" value="Tầng 3 - Phòng 301" />
+            </div>
+
+            <div class="field">
+              <label>Loại hư hỏng</label>
+              <div style="display:grid; gap:8px; font-size: 13px; color:#344054;">
+                <label><input type="radio" checked /> Hỏng điện</label>
+                <label><input type="radio" /> Mất nước / Hư ống nước</label>
+                <label><input type="radio" /> Báo cháy giả</label>
+                <label><input type="radio" /> Hư hỏng tay vịn / Lối đi bị cản trở</label>
+                <label style="display:flex; gap:8px; align-items:center;"><input type="radio" /> Khác <input class="input" style="margin:0; padding:8px 10px;" placeholder="Nhập sự cố..." /></label>
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Ghi chú (nếu có)</label>
+              <textarea class="textarea" placeholder="Nhập chi tiết sự cố..."></textarea>
+            </div>
+
+            <div class="field">
+              <label>Ảnh minh hoạ (tùy chọn)</label>
+              <div class="upload-box">📷</div>
+            </div>
+
+            <div class="actions">
+              <button class="btn primary">GỬI BÁO CÁO</button>
+              <button class="btn secondary">HỦY</button>
+            </div>
+          </aside>
+        </section>
+
+        <section class="view" id="view-dashboard">
+          <article class="card" style="grid-column: 1 / -1;">
+            <div class="card-header">Quản lí hiện trạng</div>
+            <div class="subtle">Theo dõi và xử lý các lỗi, sự cố của thiết bị</div>
+
+            <div class="kpis">
+              <div class="kpi">
+                <div class="mark" style="background:#e8f2ff;color:#2563eb;">🛡</div>
+                <div><div class="label">Tổng lỗi</div><strong>128</strong><span>Tất cả lỗi</span></div>
+              </div>
+              <div class="kpi">
+                <div class="mark" style="background:#fff1f1;color:#ef4444;">!</div>
+                <div><div class="label">Chờ xử lý</div><strong>12</strong><span>9.4% tổng số lỗi</span></div>
+              </div>
+              <div class="kpi">
+                <div class="mark" style="background:#fff7e8;color:#f59e0b;">🔧</div>
+                <div><div class="label">Đang xử lý</div><strong>18</strong><span>14.1% tổng số lỗi</span></div>
+              </div>
+              <div class="kpi">
+                <div class="mark" style="background:#eafaf1;color:#22a06b;">✓</div>
+                <div><div class="label">Đã hoàn tất</div><strong>98</strong><span>76.6% tổng số lỗi</span></div>
+              </div>
+            </div>
+
+            <div class="filters">
+              <div class="field">
+                <label>Tìm kiếm</label>
+                <input class="input tiny" placeholder="Tìm kiếm vị trí, loại lỗi..." />
+              </div>
+              <div class="field"><label>Vị trí</label><select class="select"><option>Tất cả</option></select></div>
+              <div class="field"><label>Loại hư hỏng</label><select class="select"><option>Tất cả</option></select></div>
+              <div class="field"><label>Trạng thái</label><select class="select"><option>Tất cả</option></select></div>
+              <div class="field"><label>Khoảng thời gian</label><select class="select"><option>Tháng này</option></select></div>
+              <div class="field"><label>Từ ngày</label><input class="input" value="01/05/2024" /></div>
+              <div class="field"><label>Đến ngày</label><input class="input" value="31/05/2024" /></div>
+              <button class="refresh">↻ Làm mới</button>
+            </div>
+
+            <div class="table-wrap compact-table">
+              <table>
+                <thead>
+                  <tr>
+                    <th>STT</th>
+                    <th>Vị trí (được chọn trên sơ đồ)</th>
+                    <th>Loại hư hỏng</th>
+                    <th>Trạng thái</th>
+                    <th>Ngày tạo</th>
+                    <th>Hành động</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>1</td>
+                    <td>Tầng 3 - Phòng 301</td>
+                    <td>Hỏng điện</td>
+                    <td><span class="badge red">Chờ xử lý</span></td>
+                    <td>12/05/2024 09:15</td>
+                    <td><button class="mini-btn">👁 Xử lý</button></td>
+                  </tr>
+                  <tr>
+                    <td>2</td>
+                    <td>Tầng 3 - Phòng 302</td>
+                    <td>Mất nước</td>
+                    <td><span class="badge yellow">Đang xử lý</span></td>
+                    <td>11/05/2024 14:20</td>
+                    <td><button class="mini-btn">👁 Xử lý</button></td>
+                  </tr>
+                  <tr>
+                    <td>3</td>
+                    <td>Tầng 3 - Phòng 303</td>
+                    <td>Hư hỏng tay vịn</td>
+                    <td><span class="badge green">Đã hoàn tất</span></td>
+                    <td>10/05/2024 10:05</td>
+                    <td><button class="mini-btn">Xem chi tiết</button></td>
+                  </tr>
+                  <tr>
+                    <td>4</td>
+                    <td>Tầng 6 - Hành lang B</td>
+                    <td>Bể vữa</td>
+                    <td><span class="badge yellow">Đang xử lý</span></td>
+                    <td>09/05/2024 16:30</td>
+                    <td><button class="mini-btn">👁 Xử lý</button></td>
+                  </tr>
+                  <tr>
+                    <td>5</td>
+                    <td>Tầng 1 - Hành lang A</td>
+                    <td>Móc</td>
+                    <td><span class="badge red">Chờ xử lý</span></td>
+                    <td>11/05/2024 08:45</td>
+                    <td><button class="mini-btn">👁 Xử lý</button></td>
+                  </tr>
+                  <tr>
+                    <td>6</td>
+                    <td>Tầng 1 - Hành lang A</td>
+                    <td>Nứt tường</td>
+                    <td><span class="badge green">Đã hoàn tất</span></td>
+                    <td>08/05/2024 11:20</td>
+                    <td><button class="mini-btn">Xem chi tiết</button></td>
+                  </tr>
+                  <tr>
+                    <td>7</td>
+                    <td>Tầng 3 - Phòng kỹ thuật</td>
+                    <td>Thấm dột</td>
+                    <td><span class="badge red">Chờ xử lý</span></td>
+                    <td>05/05/2024 13:10</td>
+                    <td><button class="mini-btn">👁 Xử lý</button></td>
+                  </tr>
+                  <tr>
+                    <td>8</td>
+                    <td>Tầng 2 - Phòng 201</td>
+                    <td>Hư đèn</td>
+                    <td><span class="badge yellow">Đang xử lý</span></td>
+                    <td>12/05/2024 07:50</td>
+                    <td><button class="mini-btn">👁 Xử lý</button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="footer-pager">
+              <div>Hiển thị 1 - 8 trong tổng số 128 lỗi</div>
+              <div class="pager">
+                <select class="select" style="width:auto; padding:6px 8px;"><option>10 / trang</option></select>
+                <button class="page">‹</button>
+                <button class="page active">1</button>
+                <button class="page">2</button>
+                <button class="page">3</button>
+                <button class="page">...</button>
+                <button class="page">13</button>
+                <button class="page">›</button>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <section class="view map-layout" id="view-report">
+          <article class="card map-shell">
+            <div class="floor-title">
+              <span>Tầng 3</span>
+              <span class="pill">Đánh dấu TẦNG 3 đạt</span>
+            </div>
+            <div class="floor-map">
+              <div class="floor-rooms">
+                <div class="block-4"></div>
+                <div class="block-1"></div>
+                <div class="block-2"></div>
+                <div class="block-3"></div>
+                <div class="block-5"></div>
+                <div class="label" style="grid-column: 2 / span 2; grid-row: 2;">Phòng 301</div>
+                <div class="label" style="grid-column: 4 / span 2; grid-row: 2;">Phòng 302</div>
+                <div class="label" style="grid-column: 6 / span 2; grid-row: 2;">Phòng 303</div>
+                <div class="label" style="grid-column: 8 / span 2; grid-row: 2;">Phòng 304</div>
+                <div class="label" style="grid-column: 10 / span 2; grid-row: 2;">Phòng 305</div>
+              </div>
+              <div class="hotspot red" style="left: 25%; top: 34%;"></div>
+              <div class="hotspot yellow" style="left: 48%; top: 49%;"></div>
+              <div class="hotspot green" style="left: 70%; top: 41%;"></div>
+              <div class="hotspot blue" style="left: 82%; top: 66%;"></div>
+              <div class="zoom">
+                <button>+</button>
+                <button>−</button>
+              </div>
+            </div>
+            <div class="card-header" style="font-size: 16px; padding-top: 0;">Danh sách vấn đề trên Tầng 3 (3)</div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>STT</th>
+                    <th>Vị trí</th>
+                    <th>Loại hư hỏng</th>
+                    <th>Mô tả ngắn</th>
+                    <th>Trạng thái</th>
+                    <th>Thời gian báo</th>
+                    <th>Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>1</td>
+                    <td><strong>Phòng 301</strong></td>
+                    <td>Hỏng điện</td>
+                    <td>Đèn không sáng</td>
+                    <td><span class="badge red">Chờ xử lý</span></td>
+                    <td>12/05/2024<br />09:15</td>
+                    <td><button class="mini-btn">◉ Xem</button></td>
+                  </tr>
+                  <tr>
+                    <td>2</td>
+                    <td><strong>Phòng 302</strong></td>
+                    <td>Mất nước</td>
+                    <td>Vòi nước bị rò rỉ</td>
+                    <td><span class="badge yellow">Đang xử lý</span></td>
+                    <td>12/05/2024<br />10:30</td>
+                    <td><button class="mini-btn">◉ Xem</button></td>
+                  </tr>
+                  <tr>
+                    <td>3</td>
+                    <td><strong>Phòng 303</strong></td>
+                    <td>Hư hỏng tay vịn</td>
+                    <td>Tay vịn bị lỏng</td>
+                    <td><span class="badge red">Chờ xử lý</span></td>
+                    <td>12/05/2024<br />13:45</td>
+                    <td><button class="mini-btn">◉ Xem</button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+
+          <aside class="card report-panel admin-only">
+            <div class="card-header" style="font-size: 16px; padding-bottom: 4px;">BÁO CÁO SỰ CỐ MỚI</div>
+            <div class="panel-note">Vị trí (được chọn trên sơ đồ)</div>
+            <div class="field">
+              <input class="input" value="Tầng 3 - Phòng 301" />
+            </div>
+
+            <div class="field">
+              <label>Loại hư hỏng</label>
+              <div style="display:grid; gap:8px; font-size: 13px; color:#344054;">
+                <label><input type="radio" checked /> Hỏng điện</label>
+                <label><input type="radio" /> Mất nước / Hư ống nước</label>
+                <label><input type="radio" /> Báo cháy giả</label>
+                <label><input type="radio" /> Hư hỏng tay vịn / Lối đi bị cản trở</label>
+                <label style="display:flex; gap:8px; align-items:center;"><input type="radio" /> Khác <input class="input" style="margin:0; padding:8px 10px;" placeholder="Nhập sự cố..." /></label>
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Ghi chú (nếu có)</label>
+              <textarea class="textarea" placeholder="Nhập chi tiết sự cố..."></textarea>
+            </div>
+
+            <div class="field">
+              <label>Ảnh minh hoạ (tùy chọn)</label>
+              <div class="upload-box">📷</div>
+            </div>
+
+            <div class="actions">
+              <button class="btn primary">GỬI BÁO CÁO</button>
+              <button class="btn secondary">HỦY</button>
+            </div>
+          </aside>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const loginOverlay = document.getElementById('loginOverlay');
+    const loginForm = document.getElementById('loginForm');
+    const loginUsername = document.getElementById('loginUsername');
+    const loginPassword = document.getElementById('loginPassword');
+    const loginError = document.getElementById('loginError');
+    const loginSubmitButton = loginForm.querySelector('.login-submit');
+    const logoutButton = document.getElementById('logoutButton');
+    const shell = document.getElementById('mainShell');
+    const buttons = document.querySelectorAll('.screen-switch button');
+    const views = {
+      map: document.getElementById('view-map'),
+      dashboard: document.getElementById('view-dashboard'),
+      report: document.getElementById('view-report'),
+    };
+
+    const sidebarArea = document.getElementById('sidebarArea');
+    const adminSidebar = document.getElementById('adminSidebar');
+    const mapPanels = Array.from(document.querySelectorAll('.floor-map'));
+    const reportLocationInput = document.querySelector('.report-panel .field .input');
+
+    const authKey = 'pccc.demo.session.v1';
+    const apiBase = window.location.protocol === 'file:' ? 'http://localhost:3000' : '';
+
+    const areaGroups = [
+      {
+        title: 'Khu khám bệnh ITO',
+        subtitle: 'B, G, 1, 2, 3, 4, 5, 6',
+        floors: ['B', 'G', '1', '2', '3', '4', '5', '6'],
+      },
+      {
+        title: 'Khu toàn nhà Sỹ Mỹ',
+        subtitle: 'B, G, 1, 2, 3, 4, 5',
+        floors: ['B', 'G', '1', '2', '3', '4', '5'],
+      },
+    ];
+
+    const polygonStorageKey = 'pccc.polygon-regions.v1';
+    const polygonState = new Map();
+    const drawingState = {
+      active: false,
+      key: null,
+      draft: [],
+    };
+
+    let currentUser = null;
+
+    let selectedArea = 0;
+    let selectedFloor = '3';
+
+    function getFloorLabel(floor) {
+      return floor === 'G' ? 'Tầng G' : floor === 'B' ? 'Tầng B' : `Tầng ${floor}`;
+    }
+
+    function getRegionKey(areaIndex = selectedArea, floor = selectedFloor) {
+      return `${areaIndex}:${floor}`;
+    }
+
+    function getCurrentRegionTitle() {
+      const area = areaGroups[selectedArea];
+      return `${area.title} - ${getFloorLabel(selectedFloor)}`;
+    }
+
+    function getVisibleAreaGroups() {
+      if (!currentUser || currentUser.role === 'admin') {
+        return areaGroups;
+      }
+
+      const area = areaGroups[currentUser.areaIndex] || areaGroups[0];
+      return [area];
+    }
+
+    function getPointString(points) {
+      return points.map((point) => `${point.x},${point.y}`).join(' ');
+    }
+
+    function parseSavedPolygons() {
+      try {
+        const raw = localStorage.getItem(polygonStorageKey);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        Object.entries(parsed).forEach(([key, points]) => {
+          if (Array.isArray(points)) {
+            polygonState.set(key, points.map((point) => ({
+              x: Number(point.x),
+              y: Number(point.y),
+            })));
+          }
+        });
+      } catch (error) {
+        console.warn('Không thể nạp polygon đã lưu:', error);
+      }
+    }
+
+    function persistPolygons() {
+      const serialized = {};
+      polygonState.forEach((points, key) => {
+        serialized[key] = points;
+      });
+      localStorage.setItem(polygonStorageKey, JSON.stringify(serialized));
+    }
+
+    function updateTitles() {
+      const title = getCurrentRegionTitle();
+      document.querySelectorAll('.floor-title > span:first-child').forEach((titleNode) => {
+        titleNode.textContent = title;
+      });
+      if (reportLocationInput) {
+        reportLocationInput.value = title;
+      }
+      renderFloorMaps();
+    }
+
+    function getFloorRoomsHtml(floor) {
+      if (floor === 'B') {
+        return `
+          <div class="zone medical" style="grid-column: 1 / span 4; grid-row: 1 / span 2;">KHO Y TẾ</div>
+          <div class="zone waste" style="grid-column: 5 / span 5; grid-row: 1 / span 3;">HỆ THỐNG XỬ LÝ NƯỚC THẢI</div>
+          <div class="zone pump" style="grid-column: 10 / span 3; grid-row: 1 / span 2;">TRẠM BƠM</div>
+          <div class="zone nurse" style="grid-column: 1 / span 3; grid-row: 3 / span 2;">PHÒNG ĐIỀU DƯỠNG</div>
+          <div class="zone storage" style="grid-column: 4 / span 5; grid-row: 4 / span 3;">KHO DƯỢC / KHO CHÁY</div>
+          <div class="zone parking" style="grid-column: 9 / span 4; grid-row: 3 / span 4;">BÃI XE</div>
+        `;
+      }
+
+      return `
+        <div class="block-4"></div>
+        <div class="block-1"></div>
+        <div class="block-2"></div>
+        <div class="block-3"></div>
+        <div class="block-5"></div>
+        <div class="label" style="grid-column: 2 / span 2; grid-row: 2;">Phòng 301</div>
+        <div class="label" style="grid-column: 4 / span 2; grid-row: 2;">Phòng 302</div>
+        <div class="label" style="grid-column: 6 / span 2; grid-row: 2;">Phòng 303</div>
+        <div class="label" style="grid-column: 8 / span 2; grid-row: 2;">Phòng 304</div>
+        <div class="label" style="grid-column: 10 / span 2; grid-row: 2;">Phòng 305</div>
+      `;
+    }
+
+    function getFloorHotspots(floor) {
+      if (floor === 'B') {
+        return [
+          { cls: 'red', left: '22%', top: '34%' },
+          { cls: 'yellow', left: '38%', top: '52%' },
+          { cls: 'green', left: '60%', top: '28%' },
+          { cls: 'blue', left: '78%', top: '56%' },
+        ];
+      }
+      return [
+        { cls: 'red', left: '25%', top: '34%' },
+        { cls: 'yellow', left: '48%', top: '49%' },
+        { cls: 'green', left: '70%', top: '41%' },
+        { cls: 'blue', left: '82%', top: '66%' },
+      ];
+    }
+
+    function renderFloorMaps() {
+      mapPanels.forEach((mapPanel) => {
+        const rooms = mapPanel.querySelector('.floor-rooms');
+        if (!rooms) return;
+        mapPanel.classList.toggle('b-floor', selectedFloor === 'B');
+        rooms.innerHTML = getFloorRoomsHtml(selectedFloor);
+
+        const hotspots = mapPanel.querySelectorAll('.hotspot');
+        const hotspotData = getFloorHotspots(selectedFloor);
+        hotspots.forEach((hotspot, index) => {
+          const data = hotspotData[index] || hotspotData[0];
+          hotspot.className = `hotspot ${data.cls}`;
+          hotspot.style.left = data.left;
+          hotspot.style.top = data.top;
+        });
+      });
+    }
+
+    function buildAreaGroupHtml() {
+      return getVisibleAreaGroups().map((group, groupIndex) => {
+        const actualGroupIndex = currentUser && currentUser.role === 'user' ? currentUser.areaIndex : groupIndex;
+        const visibleFloors = currentUser && currentUser.role === 'user'
+          ? group.floors.filter((floor) => floor === currentUser.floor)
+          : group.floors;
+        const floorsHtml = group.floors.map((floor) => `
+          <button class="area-item ${actualGroupIndex === selectedArea && floor === selectedFloor ? 'active' : ''}" data-area-index="${actualGroupIndex}" data-floor="${floor}">
+            <span class="nav-left"><span class="icon">▸</span>${getFloorLabel(floor)}</span>
+            <span class="badge-floor">${floor}</span>
+          </button>
+        `).join('');
+
+        const renderedFloors = (currentUser && currentUser.role === 'user')
+          ? visibleFloors.map((floor) => `
+              <button class="area-item ${actualGroupIndex === selectedArea && floor === selectedFloor ? 'active' : ''}" data-area-index="${actualGroupIndex}" data-floor="${floor}">
+                <span class="nav-left"><span class="icon">▸</span>${getFloorLabel(floor)}</span>
+                <span class="badge-floor">${floor}</span>
+              </button>
+            `).join('')
+          : floorsHtml;
+
+        return `
+          <div class="area-group">
+            <div class="area-group-header">
+              <div class="area-group-title">${group.title}</div>
+              <div class="area-group-subtitle">${group.subtitle}</div>
+            </div>
+            <div class="area-group-body">${renderedFloors}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function commitDraft() {
+      if (!drawingState.active || drawingState.draft.length < 3) {
+        drawingState.active = false;
+        drawingState.key = null;
+        drawingState.draft = [];
+        return;
+      }
+
+      polygonState.set(drawingState.key, drawingState.draft.map((point) => ({ ...point })));
+      persistPolygons();
+      drawingState.active = false;
+      drawingState.key = null;
+      drawingState.draft = [];
+    }
+
+    function clearCurrentPolygon() {
+      polygonState.delete(getRegionKey());
+      persistPolygons();
+      drawingState.active = false;
+      drawingState.key = null;
+      drawingState.draft = [];
+      renderPolygonEditors();
+      mapPanels.forEach((mapPanel) => {
+        const editor = mapPanel.querySelector('.polygon-editor');
+        if (editor) {
+          editor.classList.add('hidden');
+        }
+      });
+    }
+
+    function startDrawing() {
+      const regionKey = getRegionKey();
+      const existing = polygonState.get(regionKey) || [];
+      drawingState.active = true;
+      drawingState.key = regionKey;
+      drawingState.draft = existing.map((point) => ({ ...point }));
+      renderPolygonEditors();
+      mapPanels.forEach((mapPanel) => {
+        const editor = mapPanel.querySelector('.polygon-editor');
+        if (editor) {
+          editor.classList.remove('hidden');
+        }
+      });
+    }
+
+    function undoPoint() {
+      if (!drawingState.active || drawingState.key !== getRegionKey()) return;
+      drawingState.draft.pop();
+      renderPolygonEditors();
+    }
+
+    function saveCurrentPolygon() {
+      if (!drawingState.active || drawingState.key !== getRegionKey()) return;
+      if (drawingState.draft.length < 3) return;
+      commitDraft();
+      renderPolygonEditors();
+    }
+
+    function createEditorMarkup() {
+      const editor = document.createElement('div');
+      editor.className = 'polygon-editor';
+      editor.innerHTML = `
+        <div class="polygon-editor-toolbar">
+          <div class="polygon-editor-title">Công cụ Polygon</div>
+          <div class="polygon-editor-actions">
+            <button type="button" data-action="draw">Vẽ vùng</button>
+            <button type="button" data-action="undo">Hoàn tác</button>
+            <button type="button" data-action="clear">Xóa</button>
+            <button type="button" data-action="save">Lưu</button>
+          </div>
+          <div class="polygon-editor-status"></div>
+        </div>
+        <svg class="polygon-editor-svg" viewBox="0 0 1000 600" preserveAspectRatio="none"></svg>
+        <div class="polygon-editor-hint"></div>
+      `;
+      return editor;
+    }
+
+    function pointFromEvent(event, svgElement) {
+      const rect = svgElement.getBoundingClientRect();
+      return {
+        x: ((event.clientX - rect.left) / rect.width) * 1000,
+        y: ((event.clientY - rect.top) / rect.height) * 600,
+      };
+    }
+
+    function renderPolygonEditors() {
+      const currentKey = getRegionKey();
+      const regionTitle = getCurrentRegionTitle();
+      const isAdmin = !currentUser || currentUser.role === 'admin';
+
+      mapPanels.forEach((mapPanel) => {
+        let editor = mapPanel.querySelector('.polygon-editor');
+        if (!editor) {
+          editor = createEditorMarkup();
+          mapPanel.appendChild(editor);
+
+          const svgElement = editor.querySelector('.polygon-editor-svg');
+          const drawButton = editor.querySelector('[data-action="draw"]');
+          const undoButton = editor.querySelector('[data-action="undo"]');
+          const clearButton = editor.querySelector('[data-action="clear"]');
+          const saveButton = editor.querySelector('[data-action="save"]');
+
+          drawButton.addEventListener('click', () => startDrawing());
+          undoButton.addEventListener('click', () => undoPoint());
+          clearButton.addEventListener('click', () => clearCurrentPolygon());
+          saveButton.addEventListener('click', () => saveCurrentPolygon());
+
+          svgElement.addEventListener('click', (event) => {
+            if (!drawingState.active || drawingState.key !== getRegionKey()) return;
+            if (event.target.closest('.polygon-point') || event.target.closest('.polygon-fill')) return;
+            const point = pointFromEvent(event, svgElement);
+            drawingState.draft.push(point);
+            renderPolygonEditors();
+          });
+
+          svgElement.addEventListener('dblclick', (event) => {
+            if (!drawingState.active || drawingState.key !== getRegionKey()) return;
+            event.preventDefault();
+            saveCurrentPolygon();
+          });
+        }
+
+        const svgElement = editor.querySelector('.polygon-editor-svg');
+        const hint = editor.querySelector('.polygon-editor-hint');
+        const status = editor.querySelector('.polygon-editor-status');
+        const drawButton = editor.querySelector('[data-action="draw"]');
+        const undoButton = editor.querySelector('[data-action="undo"]');
+        const clearButton = editor.querySelector('[data-action="clear"]');
+        const saveButton = editor.querySelector('[data-action="save"]');
+
+        const storedPoints = polygonState.get(currentKey) || [];
+        const activePoints = drawingState.active && drawingState.key === currentKey ? drawingState.draft : storedPoints;
+        const showLive = drawingState.active && drawingState.key === currentKey;
+        const polyPoints = getPointString(storedPoints);
+        const livePoints = getPointString(activePoints);
+        const isDrawing = showLive && activePoints.length > 0;
+
+        editor.classList.toggle('is-admin', isAdmin);
+        svgElement.style.pointerEvents = 'auto';
+        drawButton.disabled = false;
+        undoButton.disabled = false;
+        clearButton.disabled = false;
+        saveButton.disabled = false;
+        drawButton.classList.toggle('active', isDrawing);
+
+        status.textContent = storedPoints.length >= 3
+          ? `${regionTitle} • Đã lưu ${storedPoints.length} đỉnh`
+          : `${regionTitle} • Chưa có vùng`;
+
+        hint.textContent = isAdmin
+          ? (isDrawing ? 'Click để thêm đỉnh • Double click để hoàn tất' : 'Bấm Vẽ vùng để bắt đầu tạo polygon')
+          : 'Chế độ xem • chỉ hiển thị vùng đã lưu';
+
+        svgElement.innerHTML = `
+          <defs>
+            <linearGradient id="polygonGradient" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="rgba(15,157,176,0.30)" />
+              <stop offset="100%" stop-color="rgba(15,157,176,0.18)" />
+            </linearGradient>
+          </defs>
+          ${storedPoints.length >= 3 ? `<polygon class="polygon-fill" points="${polyPoints}"></polygon>` : ''}
+          ${isDrawing && activePoints.length >= 2 ? `<polyline class="polygon-live" points="${livePoints}"></polyline>` : ''}
+          ${isDrawing ? activePoints.map((point) => `<circle class="polygon-point" cx="${point.x}" cy="${point.y}" r="7"></circle>`).join('') : ''}
+        `;
+      });
+    }
+
+    function renderAreaGroups() {
+      sidebarArea.innerHTML = `<div class="side-title">Quản lý khu vực</div>${buildAreaGroupHtml()}`;
+
+      sidebarArea.querySelectorAll('.area-item').forEach((button) => {
+        button.addEventListener('click', () => {
+          commitDraft();
+          selectedArea = Number(button.dataset.areaIndex);
+          selectedFloor = button.dataset.floor;
+          renderAreaGroups();
+          updateTitles();
+          renderPolygonEditors();
+        });
+      });
+    }
+
+    function renderSidebar(role) {
+      const admin = role === 'admin'
+        ? [
+            '<div class="side-title">Tổng quan</div>',
+            '<div class="nav-item"><span class="nav-left"><span class="icon">☰</span>Bảng điều khiển</span></div>',
+            '<div class="nav-item"><span class="nav-left"><span class="icon">🖉</span>Cài đặt sơ đồ</span></div>',
+            '<div class="side-title">Quản lý</div>',
+            '<div class="nav-item"><span class="nav-left"><span class="icon">⚙</span>Quản lý hiện trạng</span></div>',
+            '<div class="nav-item"><span class="nav-left"><span class="icon">≡</span>Nhật ký sửa</span></div>',
+            '<div class="nav-item"><span class="nav-left"><span class="icon">≡</span>Quản lý Danh mục</span></div>',
+            '<div class="nav-item"><span class="nav-left"><span class="icon">≡</span>Thống kê & Báo cáo</span></div>',
+            '<div class="side-title">Hệ thống</div>',
+            '<div class="nav-item"><span class="nav-left"><span class="icon">⚙</span>Cài đặt hệ thống</span></div>',
+          ].join('')
+        : '<div class="side-title">Quản lý khu vực</div><div class="nav-item active"><span class="nav-left"><span class="icon">▸</span>Map</span></div>';
+
+      adminSidebar.innerHTML = admin;
+      document.body.classList.toggle('hidden-admin', role !== 'admin');
+      document.querySelectorAll('.admin-only').forEach((element) => {
+        element.style.display = role === 'admin' ? '' : 'none';
+      });
+      renderAreaGroups();
+      renderPolygonEditors();
+    }
+
+    function setScreenVisibility(role) {
+      buttons.forEach((button) => {
+        button.style.display = role === 'admin' || button.dataset.view === 'map' ? '' : 'none';
+      });
+    }
+
+    function saveSession(user) {
+      sessionStorage.setItem(authKey, JSON.stringify(user));
+    }
+
+    function loadSession() {
+      try {
+        const raw = sessionStorage.getItem(authKey);
+        return raw ? JSON.parse(raw) : null;
+      } catch (error) {
+        return null;
+      }
+    }
+
+    function clearSession() {
+      sessionStorage.removeItem(authKey);
+    }
+
+    function applyUser(user) {
+      currentUser = user;
+      selectedArea = Number.isFinite(user.areaIndex) ? user.areaIndex : 0;
+      selectedFloor = user.floor || '3';
+      document.body.classList.add('logged-in');
+      loginOverlay.classList.add('hidden');
+      setScreenVisibility(user.role);
+      renderSidebar(user.role);
+      setView('map');
+      shell.classList.toggle('map-only', user.role === 'user');
+      updateTitles();
+      renderPolygonEditors();
+    }
+
+    function showLogin() {
+      currentUser = null;
+      document.body.classList.remove('logged-in');
+      loginOverlay.classList.remove('hidden');
+      loginError.textContent = '';
+      loginPassword.value = '';
+      setScreenVisibility('admin');
+      renderSidebar('admin');
+    }
+
+    async function loginWithServer(username, password) {
+      let response;
+
+      try {
+        response = await fetch(`${apiBase}/api/login`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ username, password }),
+        });
+      } catch (error) {
+        throw new Error('Không thể kết nối backend đăng nhập. Hãy khởi động server Node.js trước.');
+      }
+
+      let payload = null;
+
+      try {
+        payload = await response.json();
+      } catch (error) {
+        payload = null;
+      }
+
+      if (!response.ok) {
+        throw new Error(payload && payload.message ? payload.message : 'Đăng nhập thất bại.');
+      }
+
+      return payload.user;
+    }
+
+    function setView(name) {
+      buttons.forEach((button) => button.classList.toggle('active', button.dataset.view === name));
+      Object.entries(views).forEach(([key, element]) => element.classList.toggle('active', key === name));
+    }
+
+    loginForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+
+      loginError.textContent = '';
+      loginSubmitButton.disabled = true;
+      loginSubmitButton.textContent = 'Đang kiểm tra...';
+
+      try {
+        const account = await loginWithServer(loginUsername.value.trim(), loginPassword.value);
+        saveSession(account);
+        if (drawingState.active) {
+          commitDraft();
+        }
+        applyUser(account);
+      } catch (error) {
+        loginError.textContent = error.message;
+      } finally {
+        loginSubmitButton.disabled = false;
+        loginSubmitButton.textContent = 'Đăng nhập';
+      }
+    });
+
+    logoutButton.addEventListener('click', () => {
+      if (drawingState.active) {
+        commitDraft();
+      }
+      clearSession();
+      showLogin();
+    });
+
+    buttons.forEach((button) => button.addEventListener('click', () => {
+      if (currentUser && currentUser.role === 'user' && button.dataset.view !== 'map') {
+        return;
+      }
+      setView(button.dataset.view);
+      const role = currentUser ? currentUser.role : 'admin';
+      shell.classList.toggle('map-only', role === 'user' && button.dataset.view === 'map');
+      renderPolygonEditors();
+    }));
+
+    parseSavedPolygons();
+    const sessionUser = loadSession();
+    if (sessionUser) {
+      applyUser(sessionUser);
+    } else {
+      showLogin();
+    }
+  </script>
+</body>
+</html>
